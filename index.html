@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amoni's Records</title>
+<meta name="description" content="Amoni Haynes' portfolio as a 3D record store. Every record is a data project on GitHub.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a late-night independent record shop, warm and a little loud
+   IDEA: the portfolio is a crate of records; every sleeve is a GitHub project
+   PICTURE: a 3D shop with a tiered wooden crate, a wall of sleeves and a neon sign
+   COLOUR and TYPE: oxblood walls, walnut wood, cobalt accent; Archivo Black with Work Sans
+   LAYOUT: full-bleed shop, the picked record comes forward, liner notes slide in, a plain list below */
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#141012);--ink:light-dark(#1d1416,#f3ece2);--soft:light-dark(#6b5b57,#b9aba3);--paper:light-dark(#fbf7ef,#211a1c);--line:light-dark(#e2d8ca,#3a2f31);--chip:light-dark(#efe6d8,#2d2426);--accent:light-dark(#2448e8,#8ea2ff);--wall:#e8901f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+.stage{position:relative;height:min(100svh,900px);min-height:560px;background:var(--wall);overflow:hidden}
+.stage canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+.top{position:absolute;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px max(4vw,16px);pointer-events:none;color:#1d1009;background:linear-gradient(rgba(236,150,45,.92) 55%,rgba(236,150,45,0))}
+.top h1{font-size:clamp(28px,4vw,44px);text-shadow:0 1px 0 rgba(255,236,200,.6)}
+.top p{margin:6px 0 0;max-width:36ch;color:#3a1f0d;font-weight:500}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto}
+.btn{font:600 15px/1 "Work Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}
+.btn:focus-visible,.card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.top .btn{color:#1d1009;background:rgba(255,244,226,.6)}
+.btn.solid{background:var(--accent);border-color:var(--accent);color:#fff}
+:root:not([data-theme=light]) .btn.solid{color:light-dark(#fff,#10131f)}
+.hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);color:#f6e2d4;font-size:14px;background:rgba(0,0,0,.4);padding:9px 16px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.status[hidden]{display:none}
+.status{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#1d1009;font-size:18px;pointer-events:none}
+.panel{position:absolute;top:16px;right:16px;bottom:16px;width:min(420px,calc(100% - 32px));background:var(--paper);color:var(--ink);border-radius:18px;padding:24px;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.45);transform:translateX(calc(100% + 40px));visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),visibility .45s;display:flex;flex-direction:column;gap:14px}
+.panel.open{transform:none;visibility:visible}
+.cat{font-size:13px;color:var(--soft);display:flex;justify-content:space-between;gap:12px}
+.panel h2{font-size:clamp(26px,3vw,32px)}
+.panel p{margin:0}
+.finding{border-left:4px solid var(--accent);padding:2px 0 2px 14px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0;list-style:none}
+.chips li{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--chip)}
+.now{font-size:14px;color:var(--soft);display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px;flex:none}
+.eq i{width:3px;height:3px;background:var(--accent);animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{0%,100%{height:3px}50%{height:14px}}
+.now.paused .eq i{animation:none}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:6px}
+.actions .nav{display:flex;gap:8px;margin-left:auto}
+.icon{width:44px;padding:0;justify-content:center}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.band h2{font-size:clamp(28px,3.4vw,40px)}
+.band>.wrap>p{color:var(--soft);margin:8px 0 0;max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:24px;margin-top:28px}
+.card{display:flex;flex-direction:column;gap:6px;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;border-radius:8px}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.22);transition:transform .25s;margin-bottom:6px}
+.card:hover img{transform:translateY(-4px) rotate(-1.5deg)}
+.card b{font-weight:600;line-height:1.3}
+.card span{font-size:14px;color:var(--soft)}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+footer a{color:var(--accent)}
+@media(max-width:700px){
+ .top{flex-direction:column;padding:14px 16px}.top p{display:none}.tools{justify-content:flex-start}
+ .panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:56%;padding:20px;transform:translateY(calc(100% + 20px))}
+ .hint{bottom:12px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}</script>
+</head>
+<body>
+<section class="stage" id="stage" aria-label="3D record store">
+  <div class="status" id="status">Pulling records from the crate…</div>
+  <header class="top">
+    <div><h1>Amoni's Records</h1><p>Every record is one of my data projects. Pick one to play it and read the liner notes.</p></div>
+    <div class="tools">
+      <button class="btn" id="mute" type="button" aria-pressed="false">Sound on</button>
+      <a class="btn" href="#crate-list">List view</a>
+    </div>
+  </header>
+  <div class="hint" id="hint">Hover to browse · click a record to play it</div>
+  <aside class="panel" id="panel" role="dialog" aria-labelledby="p-title" aria-hidden="true">
+    <div class="cat"><span id="p-cat"></span><span id="p-date"></span></div>
+    <h2 id="p-title"></h2>
+    <p id="p-blurb"></p>
+    <p class="finding" id="p-finding"></p>
+    <ul class="chips" id="p-tools"></ul>
+    <div class="now" id="p-now"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="p-track"></span></div>
+    <div class="actions">
+      <a class="btn solid" id="p-link" href="#" target="_blank" rel="noopener">View on GitHub →</a>
+      <button class="btn" id="p-close" type="button">Back to the crate</button>
+      <div class="nav"><button class="btn icon" id="p-prev" type="button" aria-label="Previous record">←</button><button class="btn icon" id="p-next" type="button" aria-label="Next record">→</button></div>
+    </div>
+  </aside>
+</section>
+
+<section class="band" id="crate-list">
+  <div class="wrap">
+    <h2>The whole crate</h2>
+    <p>The same projects as a plain list. Pick one to hear it in the store, or go straight to the code on GitHub.</p>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+<footer class="band"><div class="wrap">Amoni Haynes · <a href="https://github.com/AmoniH12-3" target="_blank" rel="noopener">github.com/AmoniH12-3</a> · Songs and album art belong to their artists.</div></footer>
+
+<script type="module">
+import * as THREE from 'three';
+{
+/* ================= EDIT ME =================
+   New public repos on GitHub show up in the crate on their own.
+   hide:    repos to leave out (exact names).
+   records: give a repo its album. cover = image path, audio = instrumental file path,
+            both relative to this page (e.g. 'covers/bronx.jpg', 'audio/bronx.mp3').
+            Leave them blank to keep the generated sleeve and the house groove. */
+const CONFIG = {
+  githubUser: 'AmoniH12-3',
+  hide: ['first-repo', 'AmoniH12-09', 'AmoniH12-3', 'SQL_DE_Problems'],
+  records: {
+    'bronx-arrests-analysis':          { song: 'Quebec',      artist: 'Drake',          album: 'FOMO',                              cover: 'covers/quebec.jpg',      audio: 'audio/quebec.mp3' },
+    'ga4-ecommerce-funnel-analysis':   { song: 'Crushed Up',  artist: 'Future',         album: 'The WIZRD',                         cover: 'covers/crushed-up.jpg',  audio: 'audio/crushed-up.mp3' },
+    'AB-Test-Ad-Campaign-Analysis':    { song: "Day 'N' Nite", artist: 'Kid Cudi',      album: 'Man on the Moon: The End of Day',   cover: 'covers/day-n-nite.jpg',  audio: 'audio/day-n-nite.mp3' },
+    'Find-Your-XI':                    { song: 'i need u',    artist: 'Ken Carson',     album: 'A Great Chaos',                     cover: 'covers/i-need-u.jpg',    audio: 'audio/i-need-u.mp3' },
+    'Data_Engineering_Projects':       { song: 'Excavator',   artist: 'Don Toliver',    album: 'OCTANE',                            cover: 'covers/excavator.jpg',   audio: 'audio/excavator.mp3' },
+    'UK-Digital-PR-Campaign-Analysis': { song: 'Over',        artist: 'Playboi Carti',  album: 'Whole Lotta Red',                    cover: 'covers/over.jpg',        audio: 'audio/over.mp3' },
+    'Tottenham-UCL-Prediction-SQL':    { song: 'Doubt It',    artist: 'Destroy Lonely', album: 'LOVE LASTS FOREVER',                cover: 'covers/doubt-it.jpg',    audio: 'audio/doubt-it.mp3' },
+    'SQL_Data_Analyst_Job_Dataset':    { song: 'Myself',      artist: 'NAV',            album: 'NAV',                               cover: 'covers/myself.jpg',      audio: 'audio/myself.mp3' }
+  }
+};
+
+// Liner notes written from each README. Used as-is, and as the fallback if GitHub can't be reached.
+const SNAPSHOT = [
+  { repo:'bronx-arrests-analysis', title:'Bronx Arrests, 2006–2026', blurb:'An SQL analysis of 1.46 million Bronx arrests from NYC Open Data: how the volume, severity and location of arrests changed over 20 years.', finding:'Felonies went from about 1 in 5 Bronx arrests (22.4% in 2011) to about 2 in 5 (39.9% in 2025), even as total arrests fell.', tools:['SQL','DuckDB','MotherDuck','Tableau'], updated:'2026-10-06' },
+  { repo:'ga4-ecommerce-funnel-analysis', title:'GA4 E-commerce Funnel & Channel Analysis', blurb:'Where the Google Merchandise Store loses shoppers, and which marketing channels turn visitors into buyers, from three months of GA4 data.', finding:'Funnel built from 267,116 users who started a session, step by step to purchase, split by channel.', tools:['BigQuery','SQL','Python','pandas','Power BI'], updated:'2026-11-01' },
+  { repo:'AB-Test-Ad-Campaign-Analysis', title:'Did the Ad Campaign Work?', blurb:'An A/B test of 588,101 users: do ads drive more conversions than a public service announcement, and which days and hours convert best?', finding:'Ads converted at 2.55% vs 1.79% for the control group. Monday and 4 PM were the best times.', tools:['Python','pandas','Google Colab'], updated:'2026-11-21' },
+  { repo:'Find-Your-XI', title:'Find Your XI', blurb:'An open-source sports analytics platform that matches fans to Premier League teams and players by playing-style preference and sports personality.', finding:'', tools:['Python','SQL'], updated:'2026-09-21' },
+  { repo:'Data_Engineering_Projects', title:'Data Engineering Projects', blurb:'Hands-on data engineering work: a job-market EDA in DuckDB, a data warehouse and mart build, and a flat-file-to-warehouse pipeline.', finding:'Built a Salary-Demand Opportunity Score to rank which data engineering skills pay well and are in demand.', tools:['SQL','DuckDB','Data modeling'], updated:'2026-11-15' },
+  { repo:'UK-Digital-PR-Campaign-Analysis', title:'UK Digital PR Campaign Analysis', blurb:'Six UK digital PR campaigns compared on conversions, referral traffic, media mentions and conversions per backlink, by region and topic.', finding:'Regionally relevant content looked like it made each backlink work harder, a signal to test in future campaigns.', tools:['BigQuery','SQL','Python','matplotlib'], updated:'2026-11-21' },
+  { repo:'Tottenham-UCL-Prediction-SQL', title:'Can Tottenham Win the 2026 UCL Final?', blurb:'Does Spurs have the statistical profile of a Champions League winner? Match results, player contributions, formations and results against past winners.', finding:'', tools:['PostgreSQL','SQL','Excel'], updated:'2026-08-30' },
+  { repo:'SQL_Data_Analyst_Job_Dataset', title:'Data Analyst Job Market (SQL)', blurb:'A look at 2023 data analyst job postings: the most in-demand skills, the highest-paying roles and the skills that pay best.', finding:'', tools:['PostgreSQL','SQL','VS Code'], updated:'2025-05-27' }
+];
+
+const PALETTE = [['#e4572e','#f2c14e'],['#2448e8','#f4efe6'],['#f2c14e','#1d1416'],['#17a398','#f6e7c1'],['#b5179e','#ffd6e8'],['#ff8c42','#2b2d42'],['#5b5f97','#ffc145'],['#e9e3d5','#e4572e'],['#1d1416','#ff4f8b'],['#8ecae6','#023047']];
+const $ = s => document.querySelector(s);
+const hash = s => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+const pretty = n => n.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+const clean = s => s.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*_`>#]/g, '').replace(/\s+/g, ' ').trim();
+const fmt = d => { const [y, m, dd] = d.split('-').map(Number); return y ? new Date(y, m - 1, dd || 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : ''; };
+const lum = hex => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const makeRec = (d, i) => ({ ...d, cfg: CONFIG.records[d.repo] || {}, seed: hash(d.repo), colors: PALETTE[i % PALETTE.length], url: `https://github.com/${CONFIG.githubUser}/${d.repo}` });
+let records = SNAPSHOT.filter(d => !CONFIG.hide.includes(d.repo)).map(makeRec);
+
+/* ---------- sleeve + disc artwork (original, generated) ---------- */
+function wrap(ctx, text, max) { const words = text.split(' '), lines = []; let line = ''; for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > max && line) { lines.push(line); line = w; } else line = t; } lines.push(line); return lines; }
+function sleeveCanvas(rec, i) {
+  const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+  const [a, b] = rec.colors, ink = lum(a) > 0.55 ? '#1d1416' : '#fff8ef';
+  x.fillStyle = a; x.fillRect(0, 0, S, S); x.fillStyle = b; x.strokeStyle = b;
+  const band = S * 0.4, art = S - band;
+  x.save(); x.translate(0, band); x.beginPath(); x.rect(0, 0, S, art); x.clip();
+  const kind = (i + (rec.seed % 2)) % 4;
+  if (kind === 0) { x.lineWidth = 12; for (let r = 30; r < 460; r += 34) { x.beginPath(); x.arc(S * 0.72, S * 0.3, r, 0, Math.PI * 2); x.stroke(); } }
+  else if (kind === 1) { x.translate(S / 2, art / 2); x.rotate(-Math.PI / 4); for (let k = -500; k < 500; k += 56) x.fillRect(k, -500, 28, 1000); }
+  else if (kind === 2) { for (let gx = 13; gx < S; gx += 26) for (let gy = 13; gy < art; gy += 26) { const r = Math.max(0, 12 * (1 - Math.hypot(S - gx, gy) / 640)); x.beginPath(); x.arc(gx, gy, r, 0, Math.PI * 2); x.fill(); } }
+  else { x.beginPath(); x.arc(S / 2, art, 210, Math.PI, 0); x.fill(); x.fillStyle = a; for (let k = 0, y = art - 120; k < 6; k++, y += 4 + k * 3.2) { x.fillRect(0, y, S, 5 + k * 2.5); y += 12; } }
+  x.restore();
+  x.fillStyle = a; x.fillRect(0, 0, S, band);
+  x.fillStyle = ink; x.font = '600 19px "Work Sans", sans-serif'; x.textBaseline = 'alphabetic';
+  x.fillText("AMONI'S RECORDS", 32, 40); x.textAlign = 'right'; x.fillText('No. ' + String(i + 1).padStart(2, '0'), S - 32, 40); x.textAlign = 'left';
+  let size = 46, lines; do { x.font = `${size}px "Archivo Black", Impact, sans-serif`; lines = wrap(x, rec.title.toUpperCase(), S - 64); size -= 4; } while (lines.length > 3 && size > 26);
+  const lh = (size + 4) * 1.02; lines.slice(0, 3).forEach((l, k) => x.fillText(l, 32, 40 + 12 + lh * (k + 1)));
+  return c;
+}
+function stickered(rec, img, i) {
+  const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+  x.drawImage(img, 0, 0, S, S);
+  x.font = '22px "Archivo Black", Impact, sans-serif'; const lines = wrap(x, rec.title.toUpperCase(), 310).slice(0, 3);
+  const w = Math.max(...lines.map(l => x.measureText(l).width), 200) + 32, h = 40 + lines.length * 26;
+  x.save(); x.translate(S - w - 20, 22); x.rotate(0.025);
+  x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 10; x.shadowOffsetY = 3; x.fillStyle = '#fff6e0';
+  x.beginPath(); x.roundRect(0, 0, w, h, 8); x.fill(); x.shadowColor = 'transparent';
+  x.fillStyle = '#e8901f'; x.font = '600 14px "Work Sans", sans-serif'; x.fillText(`AMONI'S RECORDS · NO. ${String(i + 1).padStart(2, '0')}`, 16, 24);
+  x.fillStyle = '#1d1416'; x.font = '22px "Archivo Black", Impact, sans-serif'; lines.forEach((l, k) => x.fillText(l, 16, 52 + k * 26));
+  x.restore(); return c;
+}
+function discCanvas(rec) {
+  const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), m = S / 2;
+  x.fillStyle = '#0d0b0c'; x.beginPath(); x.arc(m, m, m, 0, Math.PI * 2); x.fill();
+  for (let r = m - 6; r > 104; r -= 3) { x.strokeStyle = `rgba(255,255,255,${0.025 + ((r * 7) % 5) * 0.012})`; x.lineWidth = 1; x.beginPath(); x.arc(m, m, r, 0, Math.PI * 2); x.stroke(); }
+  if (x.createConicGradient) { const g = x.createConicGradient(0.6, m, m); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.08, 'rgba(255,255,255,.13)'); g.addColorStop(0.16, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(0.58, 'rgba(255,255,255,.1)'); g.addColorStop(0.66, 'rgba(255,255,255,0)'); x.fillStyle = g; x.beginPath(); x.arc(m, m, m, 0, Math.PI * 2); x.fill(); }
+  x.fillStyle = rec.colors[0]; x.beginPath(); x.arc(m, m, 96, 0, Math.PI * 2); x.fill();
+  x.fillStyle = lum(rec.colors[0]) > 0.55 ? '#1d1416' : '#fff8ef'; x.textAlign = 'center';
+  x.font = '20px "Archivo Black", sans-serif'; x.fillText((rec.cfg.song || rec.title.split(/[ ,:]/)[0]).toUpperCase().slice(0, 12), m, m - 30); if (rec.cfg.artist) { x.font = '600 13px "Work Sans", sans-serif'; x.fillText(rec.cfg.artist.toUpperCase(), m, m - 10); }
+  x.font = '600 14px "Work Sans", sans-serif'; x.fillText('33⅓ RPM', m, m + 44);
+  x.fillStyle = '#0d0b0c'; x.beginPath(); x.arc(m, m, 7, 0, Math.PI * 2); x.fill();
+  return c;
+}
+
+/* ---------- sound: your instrumental, or an original house groove ---------- */
+const mtof = m => 440 * 2 ** ((m - 69) / 12);
+const Sound = {
+  ac: null, out: null, bus: null, timer: null, el: null, cr: null, muted: false, playing: false,
+  init() {
+    if (this.ac) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) throw new Error('no audio');
+    const ac = this.ac = new AC(), comp = ac.createDynamicsCompressor(); this.out = ac.createGain(); this.out.gain.value = 0.5; this.out.connect(comp).connect(ac.destination);
+    const n = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.noise = n;
+  },
+  play(rec) {
+    this.stop(); if (this.muted) return;
+    if (rec.cfg.audio) {
+      const el = new Audio(rec.cfg.audio); el.volume = 0.7; this.el = el;
+      el.addEventListener('ended', () => { if (this.el === el) { this.playing = false; nowUI(); } });
+      const fallback = () => { if (this.el !== el) return; this.el = null; this.synth(rec); nowUI(); };
+      el.addEventListener('error', fallback); el.play().then(() => { this.playing = true; nowUI(); }).catch(fallback); return;
+    }
+    this.synth(rec);
+  },
+  synth(rec) {
+    try { this.init(); } catch (e) { return; }
+    const ac = this.ac; if (ac.state === 'suspended') ac.resume();
+    const bus = this.bus = ac.createGain(); bus.connect(this.out);
+    const s = rec.seed, bpm = 80 + (s % 6) * 4, st = 60 / bpm / 4, root = 40 + (s % 7);
+    const prog = [[0, 3, 7, 10], [5, 8, 12, 15], [-2, 2, 5, 9], [3, 7, 10, 14]];
+    let n = 0, t = ac.currentTime + 0.08;
+    const tick = () => { while (t < ac.currentTime + 0.25) { this.step(n, t, st, root, prog, s); n++; t += st; } };
+    tick(); this.timer = setInterval(tick, 30); this.playing = true;
+  },
+  step(n, t, st, root, prog, s) {
+    const k = n % 16, bar = Math.floor(n / 16) % 4, ch = prog[(bar + s) % 4], tt = t + (k % 2 ? st * 0.18 : 0);
+    if (k === 0 || k === 10 || (k === 7 && s % 2)) this.kick(tt);
+    if (k === 4 || k === 12) this.snare(tt);
+    if (k % 2 === 0) this.hat(tt, k % 4 ? 0.04 : 0.08);
+    if (k === 0) this.pad(tt, ch.map(v => root + 12 + v), st * 16);
+    if (k === 0 || k === 6 || k === 10) this.bass(tt, root + ch[0], st * (k === 0 ? 5 : 3));
+    if ((n >> 4) % 2 && (k === 3 || k === 8 || k === 11)) this.keys(tt, root + 24 + ch[(k + s) % 4]);
+  },
+  env(g, t, a, peak, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); },
+  kick(t) { const ac = this.ac, o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14); this.env(g, t, 0.004, 0.9, 0.32); o.connect(g).connect(this.bus); o.start(t); o.stop(t + 0.4); },
+  noiseHit(t, type, freq, peak, dec) { const ac = this.ac, src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = this.noise; f.type = type; f.frequency.value = freq; this.env(g, t, 0.002, peak, dec); src.connect(f).connect(g).connect(this.bus); src.start(t, Math.random() * 0.5); src.stop(t + dec + 0.05); },
+  snare(t) { this.noiseHit(t, 'bandpass', 1800, 0.4, 0.16); },
+  hat(t, v) { this.noiseHit(t, 'highpass', 7000, v, 0.05); },
+  bass(t, m, d) { const ac = this.ac, o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = mtof(m); f.type = 'lowpass'; f.frequency.value = 500; this.env(g, t, 0.01, 0.35, d); o.connect(f).connect(g).connect(this.bus); o.start(t); o.stop(t + d + 0.05); },
+  keys(t, m) { const ac = this.ac, o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = mtof(m); this.env(g, t, 0.005, 0.1, 0.6); o.connect(g).connect(this.bus); o.start(t); o.stop(t + 0.7); },
+  pad(t, notes, d) {
+    const ac = this.ac, f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'lowpass'; f.frequency.value = 900;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 0.4); g.gain.setValueAtTime(0.05, t + d - 0.5); g.gain.linearRampToValueAtTime(0.0001, t + d);
+    f.connect(g).connect(this.bus);
+    for (const m of notes) for (const det of [-7, 7]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = det; o.connect(f); o.start(t); o.stop(t + d + 0.05); }
+  },
+  stop() {
+    clearInterval(this.timer); this.timer = null;
+    if (this.el) { this.el.pause(); this.el = null; }
+    if (this.bus) { const b = this.bus; b.gain.setTargetAtTime(0, this.ac.currentTime, 0.05); setTimeout(() => b.disconnect(), 400); this.bus = null; }
+    this.playing = false;
+  }
+};
+
+/* ---------- 3D store ---------- */
+const stage = $('#stage'), status = $('#status');
+let renderer = null;
+try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { status.textContent = "The 3D store can't open on this device. The full crate is in the list below."; }
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#e8901f'); scene.fog = new THREE.Fog('#d98222', 11, 26);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 50);
+const camBase = new THREE.Vector3(), camLook = new THREE.Vector3();
+const SP = 0.62, DZ = 0.5, RISE = 0.44, BASE = 0.62, WALLZ = -2.6;
+let cols = 4, rows = 1, items = [], hovered = null, selected = null;
+const crate = new THREE.Group(); scene.add(crate);
+
+function canvasTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+const geo = { sleeve: new THREE.BoxGeometry(0.5, 0.5, 0.014), disc: new THREE.CylinderGeometry(0.235, 0.235, 0.004, 64) };
+const grain = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#c48a4e'; x.fillRect(0, 0, 512, 128); for (let i = 0; i < 70; i++) { x.strokeStyle = `rgba(${i % 3 ? '120,70,30' : '230,180,120'},${0.12 + (i % 5) * 0.04})`; x.lineWidth = 1 + (i % 3); x.beginPath(); const y = (i * 37) % 128; x.moveTo(0, y); for (let xx = 0; xx <= 512; xx += 16) x.lineTo(xx, y + Math.sin(xx / 60 + i) * 4); x.stroke(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+const wood = new THREE.MeshStandardMaterial({ color: '#ffffff', map: grain, roughness: 0.6 }), woodDark = new THREE.MeshStandardMaterial({ color: '#2a2a2a', roughness: 0.5, metalness: 0.4 });
+const fillerGeo = new THREE.BoxGeometry(0.48, 0.47, 0.008), fillerMat = new THREE.MeshStandardMaterial({ roughness: 0.7 });
+const TABS = ['NEW ARRIVALS', 'DATA & SQL', 'DEEP CUTS', 'B-SIDES'];
+const vinylSide = new THREE.MeshStandardMaterial({ color: '#0d0b0c', roughness: 0.4 });
+
+const DECO = [['#c0392b','#f4efe6'],['#1f1f1f','#e9e3d5'],['#2a6f97','#f2c14e'],['#e9e3d5','#1d1416'],['#7a8b3c','#f6e7c1'],['#d4a373','#3d2b1f'],['#5b5f97','#ffd6a5'],['#8d99ae','#2b2d42'],['#f2c14e','#c0392b'],['#3d3d3d','#ff6f59'],['#e5e5e5','#2448e8'],['#6d2e46','#f4d35e'],['#0f4c5c','#e36414'],['#fb8b24','#1f1f1f'],['#f1faee','#e63946'],['#264653','#e9c46a']];
+const BANDS = ['THE LOW TIDES','NIGHT BUS','VELVET CIRCUIT','SOFT GEOMETRY','MARIGOLD','SIGNAL & NOISE','COPPER HOURS','HALF MOON','GOLDEN STATIC','BLUE HOUR','SIDE B','NORTHBOUND','LATE SHIFT','PAPER PLANETS','SLOW BURN','CITY OF LIGHTS'];
+function decoCanvas(k) {
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), [a, b] = DECO[k % DECO.length];
+  x.fillStyle = a; x.fillRect(0, 0, S, S); x.fillStyle = b; x.strokeStyle = b;
+  const kind = k % 6;
+  if (kind === 0) { x.beginPath(); x.arc(S * 0.55, S * 0.55, S * 0.3, 0, Math.PI * 2); x.fill(); }
+  else if (kind === 1) { for (let y = 70; y < S; y += 26) x.fillRect(0, y, S, 12); }
+  else if (kind === 2) { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j + k) % 3) x.fillRect(28 + i * 52, 60 + j * 46, 40, 36); }
+  else if (kind === 3) { const g = x.createRadialGradient(S / 2, S * 0.45, 10, S / 2, S / 2, S * 0.75); g.addColorStop(0, '#d9d4cc'); g.addColorStop(1, '#2b2826'); x.fillStyle = g; x.fillRect(0, 0, S, S); x.fillStyle = '#141212'; x.beginPath(); x.arc(S / 2, S * 0.48, 44, 0, Math.PI * 2); x.fill(); x.beginPath(); x.ellipse(S / 2, S * 1.02, 100, 120, 0, 0, Math.PI * 2); x.fill(); }
+  else if (kind === 4) { x.lineWidth = 7; for (let y = 60; y < S + 20; y += 22) { x.beginPath(); for (let xx = 0; xx <= S; xx += 8) x.lineTo(xx, y + Math.sin(xx / 22 + y) * 9); x.stroke(); } }
+  else { x.beginPath(); x.moveTo(0, S); x.lineTo(S, 40); x.lineTo(S, S); x.fill(); }
+  x.fillStyle = kind === 3 ? '#f4efe6' : (lum(a) > 0.55 ? '#1d1416' : '#fff8ef'); x.font = '22px "Archivo Black", Impact, sans-serif'; x.fillText(BANDS[k % BANDS.length], 16, 36);
+  return c;
+}
+function textCanvas(w, h, bg, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, w, h); draw(x); return c; }
+const M = (color, rough = 0.8, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
+function add(geom, mat, px, py, pz, parent = scene) { const m = new THREE.Mesh(geom, mat); m.position.set(px, py, pz); parent.add(m); return m; }
+const CEIL = 2.75;
+
+function setupRoom() {
+  scene.add(new THREE.HemisphereLight('#fff1dc', '#6b4318', 1.5));
+  const front = new THREE.DirectionalLight('#fff4e6', 0.8); front.position.set(0.5, 1.5, 4); scene.add(front);
+  // track light: three warm spots on a ceiling bar
+  add(new THREE.BoxGeometry(1.9, 0.03, 0.03), M('#c9c9c9', 0.3, { metalness: 0.8 }), 0, CEIL - 0.06, 0.6);
+  [[-0.8, 0.9, -0.2], [0, 0.6, -0.4], [0.8, 1.6, -2.4]].forEach(([tx, ty, tz], k) => {
+    const hx = -0.75 + k * 0.75; const head = add(new THREE.CylinderGeometry(0.04, 0.05, 0.12, 16), M('#e8e8e8', 0.3, { metalness: 0.6 }), hx, CEIL - 0.14, 0.6); head.rotation.x = 0.6;
+    add(new THREE.CircleGeometry(0.035, 16), new THREE.MeshBasicMaterial({ color: '#fff6d8', toneMapped: false }), hx, CEIL - 0.2, 0.64).rotation.x = 0.6 - Math.PI / 2;
+    const sp = new THREE.SpotLight('#ffe2b8', 28, 9, 0.6, 0.7, 1.6); sp.position.set(hx, CEIL - 0.18, 0.6); sp.target.position.set(tx, ty, tz); scene.add(sp, sp.target);
+  });
+  const wallSpot = new THREE.SpotLight('#ffe2b8', 18, 8, 0.8, 0.8, 1.6); wallSpot.position.set(-2.2, CEIL - 0.1, 0.2); wallSpot.target.position.set(-2.2, 1.3, WALLZ); scene.add(wallSpot, wallSpot.target);
+
+  // floor: dark speckled concrete
+  const fc = textCanvas(256, 256, '#3a3b3e', x => { for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '0,0,0'},${Math.random() * 0.08})`; x.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); } });
+  const ft = canvasTex(fc); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(14, 14);
+  add(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ map: ft, roughness: 0.85 }), 0, 0, 0).rotation.x = -Math.PI / 2;
+  // orange walls + ceiling
+  const orange = M('#e8901f', 0.95);
+  add(new THREE.PlaneGeometry(40, 12), orange, 0, 6, WALLZ);
+  for (const sx of [-1, 1]) add(new THREE.PlaneGeometry(14, 12), orange, sx * 4.6, 6, WALLZ + 7).rotation.y = -sx * Math.PI / 2;
+  add(new THREE.PlaneGeometry(40, 20), M('#eb9a2c', 0.95, { emissive: '#d9861f', emissiveIntensity: 0.75 }), 0, CEIL, 2).rotation.x = Math.PI / 2;
+  add(new THREE.BoxGeometry(9.2, 0.18, 0.12), M('#e08a1c', 0.95), 0, CEIL - 0.09, WALLZ + 0.06);
+
+  // 45s and LPs stuck on the ceiling and walls
+  const labelCols = ['#f2c14e', '#e63946', '#2a9d8f', '#f4efe6', '#e76f51', '#8ecae6'];
+  const small = new THREE.CylinderGeometry(0.09, 0.09, 0.006, 40), big = new THREE.CylinderGeometry(0.16, 0.16, 0.006, 48);
+  const discMats = labelCols.map(col => { const t = canvasTex(textCanvas(128, 128, '#000', x => { x.fillStyle = '#111'; x.beginPath(); x.arc(64, 64, 64, 0, 7); x.fill(); x.strokeStyle = 'rgba(255,255,255,.07)'; for (let r = 60; r > 30; r -= 3) { x.beginPath(); x.arc(64, 64, r, 0, 7); x.stroke(); } x.fillStyle = col; x.beginPath(); x.arc(64, 64, 26, 0, 7); x.fill(); x.fillStyle = '#111'; x.beginPath(); x.arc(64, 64, 5, 0, 7); x.fill(); })); const top = M('#fff', 0.45, { map: t }); return [M('#111', 0.5), top, top]; });
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(1, 1, 1), pos = new THREE.Vector3();
+  function scatter(count, place) {
+    const meshes = discMats.map((m, k) => new THREE.InstancedMesh(k % 3 ? small : big, m, count));
+    meshes.forEach((im, k) => { for (let i = 0; i < count; i++) { place(pos, e, i, k); q.setFromEuler(e); mtx.compose(pos, q, sc); im.setMatrixAt(i, mtx); } scene.add(im); });
+  }
+  const clusters = [[-2.6, -1.9], [-0.6, -1.2], [1.4, -2.0], [2.8, -0.6], [0.2, 0.4], [-2.0, 0.6], [2.2, 1.4], [-0.9, 1.8]];
+  scatter(12, (p, eu, i) => { const [cx, cz] = clusters[Math.floor(rnd() * clusters.length)]; p.set(cx + (rnd() - 0.5) * 1.4, CEIL - 0.004, cz + (rnd() - 0.5) * 0.9); eu.set(0, rnd() * 6, 0); });
+  scatter(5, (p, eu) => { let px; do { px = (rnd() - 0.5) * 8.6; } while (Math.abs(px - 0.55) < 1.15); p.set(px, 2.3 + rnd() * 0.3, WALLZ + 0.01); eu.set(Math.PI / 2, rnd() * 6, 0); });
+
+  // face-out record shelves (invented albums)
+  const decoMats = Array.from({ length: 16 }, (_, k) => M('#fff', 0.6, { map: canvasTex(decoCanvas(k)) }));
+  const shelfWood = M('#c58a4c', 0.7), sleeveGeo = new THREE.PlaneGeometry(0.38, 0.38);
+  function shelf(x0, count, y, k0) {
+    const w = count * 0.43 + 0.08; add(new THREE.BoxGeometry(w, 0.025, 0.14), shelfWood, x0 + w / 2 - 0.04, y, WALLZ + 0.07); add(new THREE.BoxGeometry(w, 0.04, 0.012), shelfWood, x0 + w / 2 - 0.04, y + 0.03, WALLZ + 0.14);
+    for (let j = 0; j < count; j++) { if ((j * 5 + k0) % 9 === 4) continue; const s = add(sleeveGeo, decoMats[(k0 + j * 3) % 16], x0 + 0.2 + j * 0.43, y + 0.2, WALLZ + 0.07); s.rotation.x = -0.13; }
+  }
+  [0.75, 1.27, 1.79].forEach((y, r) => shelf(-4.1, 7, y, r * 5));
+  [0.75, 1.27].forEach((y, r) => shelf(1.85, 5, y, 3 + r * 7));
+  // painted sign board, counter, turntables, cassette rack
+  const board = textCanvas(1024, 420, '#121212', x => {
+    let fs = 130; do { x.font = `${fs}px "Archivo Black", Impact, sans-serif`; fs -= 4; } while (x.measureText("AMONI'S RECORDS").width > 900 && fs > 40);
+    const g = x.createLinearGradient(0, 120, 0, 260); g.addColorStop(0, '#ffffff'); g.addColorStop(0.5, '#9aa0a6'); g.addColorStop(1, '#f1f1f1');
+    x.textAlign = 'center'; x.lineWidth = 8; x.strokeStyle = '#000'; x.strokeText("AMONI'S RECORDS", 512, 220); x.fillStyle = g; x.fillText("AMONI'S RECORDS", 512, 220);
+    x.font = '600 34px "Work Sans", sans-serif'; x.fillStyle = '#e8901f'; x.fillText('NEW & USED  ·  DATA  ·  PR  ·  PIPELINES', 512, 320);
+    x.strokeStyle = '#2b2b2b'; x.lineWidth = 3; for (let i = 0; i < 6; i++) { x.beginPath(); x.arc(110, 90, 30 + i * 8, 0, 7); x.stroke(); }
+  });
+  add(new THREE.BoxGeometry(2.1, 0.86, 0.04), M('#fff', 0.7, { map: canvasTex(board) }), 0.55, 1.95, WALLZ + 0.03);
+  add(new THREE.BoxGeometry(2.0, 0.86, 0.5), M('#7d8187', 0.5, { metalness: 0.3 }), 0.55, 0.43, WALLZ + 0.3);
+  add(new THREE.BoxGeometry(2.04, 0.03, 0.54), M('#2b2b2b', 0.6), 0.55, 0.875, WALLZ + 0.3);
+  for (const tx of [0.12, 0.98]) {
+    add(new THREE.BoxGeometry(0.46, 0.08, 0.36), M('#c8c9cc', 0.35, { metalness: 0.6 }), tx, 0.93, WALLZ + 0.3);
+    add(new THREE.CylinderGeometry(0.15, 0.15, 0.02, 40), M('#151515', 0.5), tx - 0.04, 0.98, WALLZ + 0.3);
+    add(new THREE.BoxGeometry(0.02, 0.02, 0.24), M('#dcdcdc', 0.3, { metalness: 0.8 }), tx + 0.16, 0.99, WALLZ + 0.28).rotation.y = 0.35;
+  }
+  const tapes = textCanvas(256, 160, '#3b2a1c', x => { for (let r = 0; r < 6; r++) for (let i = 0; i < 18; i++) { x.fillStyle = DECO[(r * 5 + i * 7) % 16][(i + r) % 2]; x.fillRect(4 + i * 14, 6 + r * 26, 11, 20); } });
+  add(new THREE.BoxGeometry(0.75, 0.46, 0.12), M('#fff', 0.7, { map: canvasTex(tapes) }), 0.55, 1.28, WALLZ + 0.12);
+  // framed posters and signs (invented)
+  const posters = [
+    ['#1d1416', '#f2c14e', 'LIVE', 'THE WAREHOUSE', 'FRIDAY · 9PM'],
+    ['#f4efe6', '#c0392b', 'WE BUY', 'RECORDS', 'CASH · TRADE'],
+    ['#2a6f97', '#f4efe6', 'SIDE B', 'LISTENING NIGHT', 'EVERY THURSDAY']
+  ];
+  posters.forEach(([bg, fg, l1, l2, l3], k) => {
+    const c = textCanvas(240, 320, bg, x => { x.fillStyle = fg; x.textAlign = 'center'; x.font = '58px "Archivo Black", Impact, sans-serif'; x.fillText(l1, 120, 120); x.font = '24px "Archivo Black", Impact, sans-serif'; x.fillText(l2, 120, 170); x.font = '600 18px "Work Sans", sans-serif'; x.fillText(l3, 120, 270); x.fillRect(40, 196, 160, 4); });
+    const px = [2.15, 2.75, 3.35][k], py = 1.95 + (k % 2) * 0.08;
+    add(new THREE.BoxGeometry(0.44, 0.56, 0.02), M('#1a1a1a', 0.5), px, py, WALLZ + 0.02);
+    add(new THREE.PlaneGeometry(0.38, 0.5), M('#fff', 0.7, { map: canvasTex(c) }), px, py, WALLZ + 0.035);
+  });
+  const sold = textCanvas(256, 128, '#f4efe6', x => { x.fillStyle = '#1d1416'; x.textAlign = 'center'; x.font = '600 30px "Work Sans", sans-serif'; x.fillText('This show is', 128, 56); x.fillText('SOLD OUT', 128, 98); });
+  add(new THREE.PlaneGeometry(0.3, 0.15), M('#fff', 0.8, { map: canvasTex(sold) }), -0.75, 2.42, WALLZ + 0.02);
+  // milk crates with a stack of records, and a wooden stool
+  const crateTex = col => canvasTex(textCanvas(128, 128, col, x => { x.fillStyle = 'rgba(0,0,0,.55)'; for (let i = 0; i < 6; i++) for (let j = 0; j < 5; j++) x.fillRect(8 + i * 20, 12 + j * 22, 12, 14); }));
+  const crateMats = ['#1c1c1c', '#8f9296', '#f2c14e', '#1c1c1c', '#8f9296'].map(col => M('#fff', 0.6, { map: crateTex(col) }));
+  [[-3.3, 0], [-3.3, 1], [-2.9, 0], [-2.9, 1], [-2.9, 2]].forEach(([cx, lvl], k) => { const m = add(new THREE.BoxGeometry(0.38, 0.3, 0.38), crateMats[k], cx, 0.15 + lvl * 0.3, -1.4); m.rotation.y = (k % 3 - 1) * 0.05; });
+  for (let k = 0; k < 7; k++) { const r = add(new THREE.BoxGeometry(0.34, 0.016, 0.34), k % 2 ? M('#e8e2d6', 0.7) : M('#2b2b2b', 0.5), -3.3, 0.61 + k * 0.017, -1.4); r.rotation.y = (k * 0.37) % 0.3 - 0.15; }
+  const stool = M('#d2a56a', 0.6);
+  add(new THREE.CylinderGeometry(0.18, 0.18, 0.04, 32), stool, -2.25, 0.74, -1.1);
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4, leg = add(new THREE.CylinderGeometry(0.018, 0.022, 0.74, 10), stool, -2.25 + Math.cos(a) * 0.15, 0.37, -1.1 + Math.sin(a) * 0.15); leg.rotation.set(Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12); }
+  add(new THREE.TorusGeometry(0.15, 0.012, 8, 32), stool, -2.25, 0.3, -1.1).rotation.x = Math.PI / 2;
+}
+
+function recordMats(rec, i) {
+  if (rec._mats && rec._i === i) return rec._mats;
+  rec._i = i; const canvas = sleeveCanvas(rec, i); rec._thumb = canvas.toDataURL('image/jpeg', 0.85);
+  const front = new THREE.MeshStandardMaterial({ map: canvasTex(canvas), roughness: 0.55 });
+  if (rec.cfg.cover) { const img = new Image(); img.onload = () => { front.map = canvasTex(stickered(rec, img, i)); front.needsUpdate = true; }; img.src = rec.cfg.cover; }
+  const edge = new THREE.MeshStandardMaterial({ color: new THREE.Color(rec.colors[0]).multiplyScalar(0.7), roughness: 0.7 });
+  const label = new THREE.MeshStandardMaterial({ map: canvasTex(discCanvas(rec)), roughness: 0.35, metalness: 0.1 });
+  return rec._mats = { sleeve: [edge, edge, edge, edge, front, edge], disc: [vinylSide, label, label] };
+}
+
+function buildCrate() {
+  crate.clear(); items = []; hovered = null;
+  const n = records.length; rows = Math.max(1, Math.ceil(n / cols));
+  const W = cols * SP + 0.24;
+  for (let r = 0; r < rows; r++) {
+    const z = -r * DZ, top = BASE + r * RISE;
+    const block = new THREE.Mesh(new THREE.BoxGeometry(W, top, DZ), wood); block.position.set(0, top / 2, z);
+    const lip = new THREE.Mesh(new THREE.BoxGeometry(W, 0.12, 0.04), wood); lip.position.set(0, top + 0.06, z + DZ / 2 - 0.02);
+    crate.add(block, lip);
+    for (const yy of [top - 0.01, 0.02]) { const bar = new THREE.Mesh(new THREE.BoxGeometry(W + 0.02, 0.025, 0.025), woodDark); bar.position.set(0, yy, z + DZ / 2); crate.add(bar); }
+    for (const sx of [-1, 1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.03, top, 0.03), woodDark); post.position.set(sx * W / 2, top / 2, z + DZ / 2); crate.add(post); }
+    for (const sx of [-1, 1]) { const side = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.3, DZ), woodDark); side.position.set(sx * W / 2, top + 0.15, z); crate.add(side); }
+  }
+  const per = 9, filler = new THREE.InstancedMesh(fillerGeo, fillerMat, rows * cols * per), fm = new THREE.Matrix4(), fq = new THREE.Quaternion(), fc = new THREE.Color(); let fi = 0;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) for (let k = 0; k < per; k++) {
+    const off = c - (cols - 1) / 2, j = (r * 31 + c * 7 + k * 13);
+    fq.setFromEuler(new THREE.Euler(-0.17 + (j % 5 - 2) * 0.02, -off * 0.05, (j % 3 - 1) * 0.02));
+    fm.compose(new THREE.Vector3(off * SP + (j % 5 - 2) * 0.006, BASE + r * RISE + 0.23 + (j % 4) * 0.012, -r * DZ - 0.03 - k * 0.032), fq, new THREE.Vector3(1, 1, 1));
+    filler.setMatrixAt(fi, fm); filler.setColorAt(fi, fc.set(DECO[j % DECO.length][k % 2]).multiplyScalar(0.8)); fi++;
+  }
+  crate.add(filler);
+  for (let r = 0; r < rows; r++) {
+    const tab = textCanvas(256, 64, '#f4efe6', x => { x.fillStyle = '#1d1416'; x.textAlign = 'center'; x.font = '26px "Archivo Black", Impact, sans-serif'; x.fillText(TABS[r % TABS.length], 128, 44); });
+    const t = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.085), new THREE.MeshStandardMaterial({ map: canvasTex(tab), roughness: 0.8 }));
+    t.position.set(-W / 2 + 0.3, BASE + r * RISE + 0.53, -r * DZ - 0.33); t.rotation.x = -0.17; crate.add(t);
+  }
+  records.forEach((rec, i) => {
+    const r = Math.floor(i / cols), c = i % cols, inRow = Math.min(cols, n - r * cols), off = c - (inRow - 1) / 2;
+    const mats = recordMats(rec, i), g = new THREE.Group();
+    const sleeve = new THREE.Mesh(geo.sleeve, mats.sleeve), holder = new THREE.Group(), disc = new THREE.Mesh(geo.disc, mats.disc);
+    disc.rotation.x = Math.PI / 2; holder.add(disc); g.add(sleeve, holder);
+    const home = new THREE.Vector3(off * SP, BASE + r * RISE + 0.26, -r * DZ + 0.03);
+    const tilt = -0.17, yaw = -off * 0.05;
+    g.userData = { rec, i, holder, home, homeQ: new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt, yaw, i % 2 ? 0.025 : -0.025)),
+      hoverPos: home.clone().add(new THREE.Vector3(0, 0.16, 0.08)), hoverQ: new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.04, yaw, 0)) };
+    sleeve.userData.owner = g; disc.userData.owner = g;
+    g.position.copy(home); g.quaternion.copy(g.userData.homeQ); crate.add(g); items.push(g);
+  });
+  fitCamera();
+}
+
+function fitCamera() {
+  const w = stage.clientWidth, h = stage.clientHeight, aspect = w / h, half = THREE.MathUtils.degToRad(camera.fov / 2);
+  const needW = cols * SP + 0.7, top = BASE + (rows - 1) * RISE + 0.5;
+  const distW = needW / 2 / (Math.tan(half) * aspect), distH = (top + 1.7) / 2 / Math.tan(half);
+  const dist = Math.max(distW * 1.12, distH, 2.6);
+  camLook.set(0, top * 0.62 + 0.35, -(rows - 1) * DZ / 2);
+  camBase.set(0, camLook.y + 0.5, camLook.z + dist);
+  camera.position.copy(camBase); camera.lookAt(camLook);
+}
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  const want = w < 700 ? 3 : (records.length > 8 && w > 1150 ? 5 : 4);
+  if (want !== cols) { cols = want; buildCrate(); } else fitCamera();
+}
+
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), mouse = new THREE.Vector2(), tmp = new THREE.Vector3();
+function setPtr(e) { const b = renderer.domElement.getBoundingClientRect(); ptr.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); }
+function pick() { ray.setFromCamera(ptr, camera); const hit = ray.intersectObjects(items, true)[0]; return hit ? hit.object.userData.owner : null; }
+
+function frontPoint(out) {
+  const w = stage.clientWidth, mobile = w < 700;
+  const nx = mobile ? -0.22 : ((w - 452) / 2 / w) * 2 - 1 - 0.06, ny = mobile ? 0.42 : 0.02, dist = mobile ? 2.6 : 1.5;
+  return out.set(nx, ny, 0.5).unproject(camera).sub(camera.position).normalize().multiplyScalar(dist).add(camera.position);
+}
+
+const clock = new THREE.Clock();
+function animate() {
+  const dt = Math.min(clock.getDelta(), 0.05), k = 1 - Math.exp(-dt * 7);
+  const tx = reduced ? 0 : mouse.x * 0.18, ty = reduced ? 0 : mouse.y * 0.08;
+  camera.position.x += (camBase.x + tx - camera.position.x) * k; camera.position.y += (camBase.y + ty - camera.position.y) * k; camera.position.z = camBase.z; camera.lookAt(camLook);
+  const front = frontPoint(tmp), outX = stage.clientWidth < 700 ? 0.2 : 0.27;
+  for (const g of items) {
+    const u = g.userData; let tp = u.home, tq = u.homeQ, out = 0;
+    if (g === selected) { tp = front; tq = camera.quaternion; out = 1; }
+    else if (g === hovered && !selected) { tp = u.hoverPos; tq = u.hoverQ; }
+    g.position.lerp(tp, k); g.quaternion.slerp(tq, k);
+    u.holder.position.x += (out * outX - u.holder.position.x) * k * 0.8; u.holder.position.z = out ? -0.004 : 0;
+    if (g === selected && Sound.playing && !reduced) u.holder.rotation.z -= dt * 3.5;
+  }
+  renderer.render(scene, camera);
+  requestAnimationFrame(animate);
+}
+
+/* ---------- liner notes panel + list ---------- */
+const panel = $('#panel'), hint = $('#hint'), muteBtn = $('#mute');
+function nowUI() {
+  const rec = selected && selected.userData.rec; if (!rec) return;
+  const c = rec.cfg; $('#p-track').textContent = c.song ? `Now playing: ${c.song} · ${c.artist}${c.album ? ' — from ' + c.album : ''} (instrumental)` : `Now playing: house groove No. ${String(selected.userData.i + 1).padStart(2, '0')}`;
+  $('#p-now').classList.toggle('paused', !Sound.playing);
+  if (!Sound.playing && Sound.el && Sound.el.ended) $('#p-track').textContent += ' · pick it again to replay';
+}
+function select(i) {
+  if (!items.length) return;
+  selected = items[(i + items.length) % items.length]; const { rec, i: idx } = selected.userData;
+  $('#p-cat').textContent = `No. ${String(idx + 1).padStart(2, '0')} · ${rec.repo}`;
+  $('#p-date').textContent = rec.updated ? 'Updated ' + fmt(rec.updated) : '';
+  $('#p-title').textContent = rec.title; $('#p-blurb').textContent = rec.blurb || 'A project from my GitHub. Open it to see the code and write-up.';
+  const f = $('#p-finding'); f.textContent = rec.finding || ''; f.hidden = !rec.finding;
+  const ul = $('#p-tools'); ul.replaceChildren(...rec.tools.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
+  $('#p-link').href = rec.url;
+  panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false'); hint.style.opacity = 0;
+  Sound.play(rec); nowUI(); $('#p-link').focus({ preventScroll: true });
+}
+function closePanel() { selected = null; panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true'); Sound.stop(); }
+$('#p-close').onclick = closePanel;
+$('#p-prev').onclick = () => selected && select(selected.userData.i - 1);
+$('#p-next').onclick = () => selected && select(selected.userData.i + 1);
+muteBtn.onclick = () => { Sound.muted = !Sound.muted; muteBtn.textContent = Sound.muted ? 'Sound off' : 'Sound on'; muteBtn.setAttribute('aria-pressed', String(Sound.muted)); if (Sound.muted) Sound.stop(); else if (selected) Sound.play(selected.userData.rec); nowUI(); };
+addEventListener('keydown', e => { if (!selected) return; if (e.key === 'Escape') closePanel(); else if (e.key === 'ArrowRight') select(selected.userData.i + 1); else if (e.key === 'ArrowLeft') select(selected.userData.i - 1); });
+
+function renderList() {
+  $('#grid').replaceChildren(...records.map((rec, i) => {
+    recordMats(rec, i);
+    const b = document.createElement('button'); b.className = 'card'; b.type = 'button';
+    const img = document.createElement('img'); img.alt = ''; img.onerror = () => { img.onerror = null; img.src = rec._thumb; }; img.src = rec.cfg.cover || rec._thumb;
+    const t = document.createElement('b'); t.textContent = rec.title;
+    const s = document.createElement('span'); s.textContent = (rec.cfg.song ? `♪ ${rec.cfg.song} · ${rec.cfg.artist} — ` : '') + rec.tools.join(' · ');
+    b.append(img, t, s);
+    b.onclick = () => { stage.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); if (renderer) select(i); else open(rec.url, '_blank', 'noopener'); };
+    return b;
+  }));
+}
+
+/* ---------- pull new repos from GitHub (works once the page is hosted) ---------- */
+async function readme(d) {
+  try {
+    const res = await fetch(`https://raw.githubusercontent.com/${CONFIG.githubUser}/${d.repo}/HEAD/README.md`); if (!res.ok) return;
+    const md = await res.text(), h = md.match(/^#\s+(.+)$/m); if (h) d.title = clean(h[1]) || d.title;
+    const para = md.split(/\n\s*\n/).map(s => s.trim()).find(s => s && !/^[#!\[|<>\-*`]/.test(s)); if (para && !d.blurb) d.blurb = clean(para).slice(0, 240);
+  } catch (e) {}
+}
+async function refreshFromGitHub() {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 6000);
+  try {
+    const res = await fetch(`https://api.github.com/users/${CONFIG.githubUser}/repos?per_page=100&sort=pushed`, { signal: ctl.signal });
+    if (!res.ok) return; const list = await res.json(); if (!Array.isArray(list)) return;
+    const known = new Map(records.map(r => [r.repo, r])); let added = false;
+    for (const r of list) {
+      if (r.fork || r.private || CONFIG.hide.includes(r.name)) continue;
+      const have = known.get(r.name); if (have) { if (r.pushed_at) have.updated = r.pushed_at.slice(0, 10); continue; }
+      const d = { repo: r.name, title: pretty(r.name), blurb: r.description || '', finding: '', tools: r.language ? [r.language] : [], updated: (r.pushed_at || '').slice(0, 10) };
+      await readme(d); records.push(makeRec(d, records.length)); added = true;
+    }
+    if (added) { renderList(); if (renderer) { const keep = selected ? selected.userData.rec : null; buildCrate(); if (keep) selected = items.find(g => g.userData.rec === keep) || null; } }
+  } catch (e) {} finally { clearTimeout(timer); }
+}
+
+/* ---------- start ---------- */
+await Promise.race([Promise.all([document.fonts.load('46px "Archivo Black"'), document.fonts.load('600 19px "Work Sans"')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
+renderList();
+if (renderer) {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.domElement.setAttribute('aria-label', 'A record store. Each record is a project; the same projects are listed below.');
+  stage.prepend(renderer.domElement); setupRoom();
+  cols = stage.clientWidth < 700 ? 3 : 4; resize(); buildCrate(); status.hidden = true;
+  new ResizeObserver(resize).observe(stage);
+  if (matchMedia('(hover: none)').matches) hint.textContent = 'Tap a record to play it';
+  const cv = renderer.domElement;
+  cv.addEventListener('pointermove', e => { setPtr(e); mouse.copy(ptr); if (e.pointerType === 'mouse') { hovered = pick(); cv.style.cursor = hovered ? 'pointer' : ''; } });
+  cv.addEventListener('pointerleave', () => { hovered = null; mouse.set(0, 0); });
+  cv.addEventListener('click', e => { setPtr(e); const g = pick(); if (g) select(g.userData.i); else if (selected) closePanel(); });
+  animate();
+}
+refreshFromGitHub();
+}
+</script>
+</body>
+</html>
